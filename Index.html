@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Git & GitHub Interativo — Guia Prático</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Tokens visuais inspirados na interface de referência (Slide1.JPG) com suporte a alternância de tema */
+:root {
+  --bg-page: #f0f2f5;
+  --bg-shell: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-card: #ffffff;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --primary-border: #bfdbfe;
+  --success: #16a34a;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --term-bg: #1e293b;
+  --term-text: #f8fafc;
+  --shadow-shell: 0 4px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme="dark"] {
+  --bg-page: #090d16;
+  --bg-shell: #0f172a;
+  --bg-subtle: #1e293b;
+  --bg-card: #162032;
+  --border: #334155;
+  --border-strong: #475569;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.15);
+  --primary-border: rgba(59, 130, 246, 0.35);
+  --term-bg: #020617;
+  --term-text: #e2e8f0;
+  --shadow-shell: 0 8px 30px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  padding: 20px 16px 40px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Container Principal estilo Janela de Aplicativo */
+.app-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  background-color: var(--bg-shell);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-shell);
+  overflow: hidden;
+}
+
+/* Cabeçalho Superior */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-shell);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
+}
+
+.brand-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: var(--bg-shell);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 7px 13px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--text-muted);
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+/* Layout de Duas Colunas */
+.app-body {
+  display: flex;
+  min-height: 680px;
+}
+
+/* Barra Lateral de Navegação */
+.sidebar {
+  flex: 0 0 250px;
+  border-right: 1px solid var(--border);
+  padding: 18px 12px;
+  background-color: var(--bg-shell);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 8px 12px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+
+.nav-item:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.nav-item.active {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nav-item.active .nav-dot {
+  box-shadow: 0 0 0 3px var(--primary-border);
+}
+
+.nav-badge-mini {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-family: ui-monospace, Consolas, monospace;
+  opacity: 0.75;
+}
+
+/* Área Principal de Conteúdo */
+.content-area {
+  flex: 1;
+  padding: 22px 26px;
+  min-width: 0;
+  background-color: var(--bg-shell);
+}
+
+/* Abas Superiores de Modo (Simulador, Tabela Geral, Terminal Livre) */
+.mode-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mode-tab:hover {
+  color: var(--text-main);
+  border-color: var(--border-strong);
+}
+
+.mode-tab.active {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+
+/* Seções e Cartões */
+.topic-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.topic-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topic-pill {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: #ffffff;
+}
+
+.topic-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.topic-desc {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.panel-box {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.panel-heading {
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Grade 2x2 das Quatro Zonas do Git (conforme interface do Slide1.JPG) */
+.zones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.zone-card {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 14px;
+  min-height: 125px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zone-card.highlight {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.zone-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+  margin-bottom: 2px;
+}
+
+.zone-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.zone-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background-color: var(--bg-shell);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.file-chip {
+  background-color: var(--bg-shell);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-chip code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.file-status {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+.file-chip.mod { border-left: 3px solid #f59e0b; }
+.file-chip.stg { border-left: 3px solid #16a34a; }
+.file-chip.loc { border-left: 3px solid #2563eb; }
+.file-chip.rem { border-left: 3px solid #8b5cf6; }
+
+.zone-empty {
+  margin: auto 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Barra de Status do Repositório */
+.repo-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  background-color: var(--bg-subtle);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.repo-meta-bar code {
+  color: var(--text-main);
+  font-weight: 600;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+/* Controles de Entrada e Chips de Exemplo */
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.cmd-chip {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.77rem;
+  font-family: ui-monospace, Consolas, monospace;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cmd-chip:hover {
+  background-color: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cmd-input {
+  flex: 1;
+  min-width: 240px;
+  background-color: var(--bg-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.cmd-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  background-color: var(--bg-shell);
+}
+
+/* Terminal Simulado */
+.terminal-box {
+  background-color: var(--term-bg);
+  color: var(--term-text);
+  border-radius: 10px;
+  padding: 13px 15px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  margin-top: 12px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.term-cmd {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.term-muted {
+  color: #94a3b8;
+}
+
+.msg-error {
+  color: var(--danger);
+  font-size: 0.83rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.msg-warn {
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: var(--warn);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+/* Cartão de Sintaxe e Tabela */
+pre.syntax-block {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.82rem;
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--text-main);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background-color: var(--bg-subtle);
+}
+
+td code {
+  font-family: ui-monospace, Consolas, monospace;
+  background-color: var(--bg-subtle);
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 0.8rem;
+}
+
+.filter-bar {
+  margin-bottom: 14px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.app-footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-top: 18px;
+}
+
+/* Responsividade Mobile e Tablet */
+@media (max-width: 860px) {
+  .app-body {
+    flex-direction: column;
+  }
+  .sidebar {
+    flex: none;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+  .sidebar-label {
+    display: none;
+  }
+  .nav-item {
+    width: auto;
+    white-space: nowrap;
+  }
+  .content-area {
+    padding: 18px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 10px 8px 28px;
+  }
+  .zones-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Cabeçalho Principal -->
+  <header class="app-header">
+    <div class="brand-area">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="18" r="3"></circle>
+          <circle cx="6" cy="6" r="3"></circle>
+          <path d="M6 21V9a9 9 0 0 0 9 9"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Git &amp; GitHub Interativo</h1>
+        <p class="brand-sub">Guia prático de comandos, fluxo de repositório e colaboração em equipe</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-sm" id="resetRepoBtn" title="Restaurar estado inicial do repositório">⟲ Resetar Repositório</button>
+      <button type="button" class="btn btn-sm" id="themeToggleBtn" title="Alternar modo claro/escuro">◐ Tema</button>
+    </div>
+  </header>
+
+  <!-- Corpo em Duas Colunas -->
+  <div class="app-body">
+    <!-- Menu Lateral -->
+    <nav class="sidebar" id="sidebarNav" aria-label="Categorias do Guia"></nav>
+
+    <!-- Painel Principal -->
+    <main class="content-area">
+      <!-- Abas Superiores de Navegação Rápida -->
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" data-view="simulator" id="tabSimulator">
+          <span>▶ Simulador Interativo</span>
+        </button>
+        <button type="button" class="mode-tab" data-view="cheatsheet" id="tabCheatsheet">
+          <span>☰ Tabela Geral (Cola Rápida)</span>
+        </button>
+        <button type="button" class="mode-tab" data-view="terminal" id="tabTerminal">
+          <span>&gt;_ Terminal Livre com Aliases</span>
+        </button>
+      </div>
+
+      <!-- Conteúdo Dinâmico -->
+      <div id="viewContainer"></div>
+    </main>
+  </div>
+</div>
+
+<footer class="app-footer">
+  Aplicativo educacional autocontido — Baseado no Resumo Git e no livro GitHub Essentials
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = str => String(str).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ============================================================================
+   BASE DE CONHECIMENTO (Resumo Git + Fluxos Colaborativos GitHub Essentials)
+   ============================================================================ */
+const topics = [
+  {
+    id: "inicializando",
+    group: "Fundamentos do Git",
+    name: "Inicializando",
+    short: "init",
+    badge: "git init",
+    color: "#16a34a",
+    desc: "Cria a estrutura oculta <code>.git</code> no diretório do projeto, habilitando o controle de versão local e as áreas de trabalho.",
+    whenToUse: "Ao iniciar um novo projeto local ou começar a versionar uma pasta existente antes de conectar ao GitHub.",
+    syntax: "$ git init\n$ git init nome-do-projeto",
+    defaultCmd: "git init",
+    chips: ["git init", "git init github-essentials"],
+    commands: [
+      { cmd: "git init", desc: "Inicializa um novo repositório Git vazio na pasta atual." },
+      { cmd: "git init <projeto>", desc: "Cria o diretório informado e inicializa o repositório .git dentro dele." }
+    ]
+  },
+  {
+    id: "visualizar",
+    group: "Fundamentos do Git",
+    name: "Visualizar modificações",
+    short: "log / diff",
+    badge: "status / log",
+    color: "#0d9488",
+    desc: "Inspeciona o estado da árvore de trabalho, diferenças antes do commit, histórico detalhado ou compacto, estatísticas por autor e detalhes de um hash.",
+    whenToUse: "Para auditar arquivos alterados antes de commitar, investigar histórico e conferir autoria.",
+    syntax:
+`$ git status
+$ git diff [--name-only]
+$ git log [--stat] [--graph] [--author="Autor"] [--decorate]
+$ git log --graph --pretty=oneline --abbrev-commit
+$ git shortlog [-sn]
+$ git show hash_do_commit`,
+    defaultCmd: "git log --graph --pretty=oneline --abbrev-commit",
+    chips: [
+      "git status",
+      "git diff --name-only",
+      "git log --stat --decorate",
+      "git log --graph --pretty=oneline --abbrev-commit",
+      "git shortlog -sn",
+      "git show f9e8d7"
+    ],
+    commands: [
+      { cmd: "git status", desc: "Mostra arquivos modificados, não rastreados e prontos na fila (Staging)." },
+      { cmd: "git diff [--name-only]", desc: "Exibe as linhas alteradas ou apenas os nomes dos arquivos modificados." },
+      { cmd: "git log [--stat] [--graph] [--author=\"Autor\"] [--decorate]", desc: "Lista o histórico de commits com filtros de autor, gráfico e estatísticas." },
+      { cmd: "git log --graph --pretty=oneline --abbrev-commit", desc: "Exibe árvore de branches e commits resumidos em uma linha." },
+      { cmd: "git shortlog [-sn]", desc: "Agrupa e conta a quantidade de commits realizados por cada autor." },
+      { cmd: "git show <hash>", desc: "Exibe metadados e o diff completo de um commit específico." }
+    ]
+  },
+  {
+    id: "add-commit",
+    group: "Fundamentos do Git",
+    name: "Adicionando e commit",
+    short: "add / commit",
+    badge: "add / commit",
+    color: "#2563eb",
+    desc: "Move alterações do Working Directory para a fila de preparação (Staging Area) e grava snapshots permanentes no repositório local.",
+    whenToUse: "Sempre que concluir uma unidade lógica de trabalho (ex.: criar README.md ou corrigir um bug).",
+    syntax:
+`$ git add .
+$ git add nome_do_arquivo
+$ git commit -m "Descrição das modificações"
+$ git commit -am "Descrição das modificações"`,
+    defaultCmd: "git add .",
+    chips: [
+      "git add .",
+      "git commit -m \"Adiciona README e estilos\"",
+      "git commit -am \"Atualiza validação de formulário\""
+    ],
+    commands: [
+      { cmd: "git add .", desc: "Adiciona todas as modificações atuais para a área de Staging." },
+      { cmd: "git commit -m \"Mensagem\"", desc: "Registra no histórico local tudo que está na fila Staging." },
+      { cmd: "git commit -am \"Mensagem\"", desc: "Atalho que adiciona arquivos já rastreados e realiza o commit em um passo." }
+    ]
+  },
+  {
+    id: "remoto",
+    group: "Fundamentos do Git",
+    name: "Trabalhando com remoto",
+    short: "push / branch",
+    badge: "remote / push",
+    color: "#7c3aed",
+    desc: "Conecta o repositório local ao GitHub (<code>origin</code>), cria e lista branches paralelos, gera tags anotadas de release e sincroniza alterações.",
+    whenToUse: "Para publicar seu código no GitHub, isolar novas funcionalidades em branches e lançar versões (releases).",
+    syntax:
+`$ git remote add origin git@github.com:usuario/repositorio.git
+$ git branch [--list] [-a]
+$ git checkout -b nome_do_branch
+$ git push origin master
+$ git push origin nome-do-branch
+$ git tag -a 1.0.0 -m "Descrição sobre a versão"
+$ git push origin master --tags`,
+    defaultCmd: "git push origin master",
+    chips: [
+      "git remote add origin git@github.com:axilleas/github-essentials.git",
+      "git branch -a",
+      "git checkout -b add_description",
+      "git push origin add_description",
+      "git tag -a v0.5 -m \"Release v0.5\"",
+      "git push origin master --tags"
+    ],
+    commands: [
+      { cmd: "git remote add origin <url>", desc: "Vincula o repositório local a um repositório remoto no GitHub." },
+      { cmd: "git branch [--list] [-a]", desc: "Lista branches locais e remotos existentes." },
+      { cmd: "git checkout -b <branch>", desc: "Cria um novo branch e muda imediatamente para ele." },
+      { cmd: "git push origin <branch>", desc: "Envia os commits locais do branch para o servidor remoto." },
+      { cmd: "git tag -a <versao> -m \"Desc\"", desc: "Cria uma tag anotada (base para Releases no GitHub)." },
+      { cmd: "git push origin master --tags", desc: "Envia commits e todas as tags locais para o remoto." }
+    ]
+  },
+  {
+    id: "desfazendo",
+    group: "Fundamentos do Git",
+    name: "Desfazendo coisas",
+    short: "reset / revert",
+    badge: "reset / revert",
+    color: "#ea580c",
+    desc: "Reverte alterações em qualquer estágio: descarta edições locais, retira arquivos do Staging, recua commits (<code>--soft</code>, <code>--mixed</code>, <code>--hard</code>) ou cria commits reversos seguros.",
+    whenToUse: "Para corrigir erros antes do push (reset) ou desfazer commits já compartilhados com a equipe (revert).",
+    syntax:
+`$ git checkout nome_do_arquivo
+$ git reset HEAD nome_do_arquivo
+$ git reset [--soft] [--mixed] [--hard] hash_anterior
+$ git revert hash_do_commit_a_ser_revertido
+$ git rm --cached arquivo
+$ git rm arquivo
+$ git branch -d nome_do_branch
+$ git tag -d 1.0.0
+$ git push origin :nome_do_branch`,
+    defaultCmd: "git reset --soft a1b2c3",
+    chips: [
+      "git reset --soft a1b2c3",
+      "git reset --mixed a1b2c3",
+      "git reset --hard a1b2c3",
+      "git revert f9e8d7",
+      "git reset HEAD estilo.css",
+      "git checkout index.html",
+      "git rm --cached temp.log",
+      "git branch -d iss42"
+    ],
+    commands: [
+      { cmd: "git checkout <arquivo>", desc: "Descarta modificações locais ainda não adicionadas ao Staging." },
+      { cmd: "git reset HEAD <arquivo>", desc: "Remove o arquivo da fila Staging mantendo as alterações no arquivo." },
+      { cmd: "git reset --soft <hash>", desc: "Desfaz commits mantendo as alterações prontas na Staging Area." },
+      { cmd: "git reset --mixed <hash>", desc: "Desfaz commits e retira as alterações da fila Staging (padrão)." },
+      { cmd: "git reset --hard <hash>", desc: "Apaga commits e descarta permanentemente alterações nos arquivos." },
+      { cmd: "git revert <hash>", desc: "Cria um novo commit que desfaz o commit alvo sem reescrever histórico." },
+      { cmd: "git rm --cached <arquivo>", desc: "Para de rastrear o arquivo no Git sem apagá-lo do disco." },
+      { cmd: "git push origin :<ref>", desc: "Remove um branch ou tag diretamente no repositório remoto." }
+    ]
+  },
+  {
+    id: "configuracoes",
+    group: "Fundamentos do Git",
+    name: "Alterando configurações",
+    short: "config / alias",
+    badge: "git config",
+    color: "#0284c7",
+    desc: "Define nome e e-mail do autor (usados pelo GitHub para vincular commits à sua conta) e cria atalhos globais (<code>alias</code>) para comandos frequentes.",
+    whenToUse: "Na configuração inicial da máquina e para agilizar comandos diários como git st, git cm e git ck.",
+    syntax:
+`$ git config --global user.name "Seu Nome"
+$ git config --global user.email "seu@email.com"
+$ git config --global alias.cm commit
+$ git config --global alias.ck checkout
+$ git config --global alias.st status
+$ git config --global alias.ps push
+$ git config --global alias.pl pull
+$ git config --global alias.br branch
+$ git config --list`,
+    defaultCmd: "git config --list",
+    chips: [
+      "git config --list",
+      "git config --global user.name \"Achilleas Pipinellis\"",
+      "git config --global user.email \"axilleas@axilleas.me\"",
+      "git config --global alias.cm commit",
+      "git st"
+    ],
+    commands: [
+      { cmd: "git config --global user.name \"Nome\"", desc: "Define o nome exibido nos seus commits." },
+      { cmd: "git config --global user.email \"Email\"", desc: "Associa seus commits ao e-mail cadastrado no GitHub." },
+      { cmd: "git config --global alias.<atalho> <cmd>", desc: "Cria abreviações globais (cm, ck, st, ps, pl, br)." },
+      { cmd: "git config --list", desc: "Lista todas as configurações e aliases ativos." }
+    ]
+  },
+  {
+    id: "github-workflow",
+    group: "Colaboração (GitHub Essentials)",
+    name: "Pull Requests & Issues",
+    short: "PR / Closes #",
+    badge: "GitHub Flow",
+    color: "#15803d",
+    desc: "Integra o fluxo de branches do Git com Pull Requests, revisão de código e fechamento automático de Issues via mensagens de commit (<code>Closes #2</code>, <code>Fixes #1</code>).",
+    whenToUse: "Ao colaborar em projetos no GitHub (modelo Shared Repository ou Fork & Pull) e vincular commits a tarefas.",
+    syntax:
+`$ git checkout -b fix_issue_2
+$ git commit -m "Corrige bug de login. Closes #2"
+$ git push origin fix_issue_2
+# Palavras-chave: close, closes, fix, fixes, resolve, resolves #N`,
+    defaultCmd: "git commit -am \"Corrige validação. Closes #2\"",
+    chips: [
+      "git checkout -b fix_issue_2",
+      "git commit -am \"Corrige validação. Closes #2\"",
+      "git push origin fix_issue_2",
+      "git log --graph --pretty=oneline --abbrev-commit"
+    ],
+    commands: [
+      { cmd: "Closes #N / Fixes #N / Resolves #N", desc: "Fecha automaticamente a Issue #N no GitHub quando o PR é mesclado." },
+      { cmd: "git checkout -b <feature>", desc: "Cria branch isolado para propor mudanças via Pull Request." },
+      { cmd: "git push origin <feature>", desc: "Publica o branch para habilitar o botão 'Compare & pull request'." },
+      { cmd: "gh-pages / <user>.github.io", desc: "Branches/repositórios especiais usados pelo GitHub Pages para sites estáticos." }
+    ]
+  }
+];
+
+/* ============================================================================
+   ESTADO DO REPOSITÓRIO SIMULADO
+   ============================================================================ */
+function createInitialRepo() {
+  return {
+    project: "github-essentials",
+    initialized: true,
+    currentBranch: "master",
+    branches: ["master", "iss42"],
+    remoteBranches: ["origin/master"],
+    remotes: {
+      origin: "git@github.com:axilleas/github-essentials.git"
+    },
+    working: ["index.html", "app.js"],
+    staging: ["estilo.css"],
+    tracked: ["index.html", "app.js", "estilo.css", "README.md"],
+    commits: [
+      { hash: "f9e8d7", msg: "Adiciona validação de formulário", author: "Achilleas Pipinellis", files: ["app.js"] },
+      { hash: "a1b2c3", msg: "First commit", author: "Achilleas Pipinellis", files: ["index.html", "README.md"] }
+    ],
+    remoteCommits: ["a1b2c3"],
+    tags: [],
+    remoteTags: [],
+    closedIssues: [],
+    config: {
+      "user.name": "Achilleas Pipinellis",
+      "user.email": "axilleas@axilleas.me",
+      "alias.cm": "commit",
+      "alias.ck": "checkout",
+      "alias.st": "status",
+      "alias.ps": "push",
+      "alias.pl": "pull",
+      "alias.br": "branch"
+    }
+  };
+}
+
+let repo = createInitialRepo();
+let activeTopicId = "inicializando";
+let activeView = "simulator"; // 'simulator' | 'cheatsheet' | 'terminal'
+let lastTerminalHtml = `<span class="term-muted">Pronto. Clique em um exemplo ou digite um comando Git acima para simular.</span>`;
+let lastWarning = "";
+let lastError = "";
+let lastHighlightedZone = null;
+
+/* ============================================================================
+   INTERPRETADOR DE COMANDOS GIT
+   ============================================================================ */
+function genHash() {
+  return Math.random().toString(16).substring(2, 8);
+}
+
+function stripQuotes(s) {
+  return s ? s.replace(/^["']|["']$/g, "") : "";
+}
+
+function expandAlias(raw) {
+  const parts = raw.trim().split(/\s+/);
+  if (parts[0] !== "git" || parts.length < 2) return { cmd: raw.trim(), aliasNote: null };
+  const sub = parts[1];
+  const mapped = repo.config["alias." + sub];
+  if (mapped) {
+    return {
+      cmd: ["git", mapped, ...parts.slice(2)].join(" "),
+      aliasNote: `Alias "${sub}" expandido para "${mapped}"`
+    };
+  }
+  return { cmd: raw.trim(), aliasNote: null };
+}
+
+function runGitCommand(rawInput) {
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
+    return { ok: false, error: "Digite um comando Git válido ou clique em um atalho sugerido." };
+  }
+
+  const { cmd, aliasNote } = expandAlias(trimmed);
+  if (cmd !== "git" && !cmd.startsWith("git ")) {
+    return { ok: false, error: `O comando "${trimmed}" deve começar com "git" (ex.: git status).` };
+  }
+
+  const lines = [];
+  let warn = "";
+  let zone = null;
+
+  if (aliasNote) {
+    lines.push(`[${aliasNote}] → $ ${cmd}`);
+  }
+
+  // 1. git init
+  if (/^git\s+init(?:\s+([^\s]+))?$/.test(cmd)) {
+    const m = /^git\s+init(?:\s+([^\s]+))?$/.exec(cmd);
+    if (m[1]) repo.project = m[1];
+    repo.initialized = true;
+    zone = "working";
+    lines.push(`Initialized empty Git repository in /workspace/${repo.project}/.git/`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 2. git status
+  if (cmd === "git status") {
+    zone = "working";
+    lines.push(`On branch ${repo.currentBranch}`);
+    if (repo.staging.length) {
+      lines.push(`Changes to be committed:\n  (use "git reset HEAD <file>..." to unstage)`);
+      repo.staging.forEach(f => lines.push(`\tmodified:   ${f}`));
+    }
+    if (repo.working.length) {
+      lines.push(`Changes not staged for commit:\n  (use "git add <file>..." to update what will be committed)`);
+      repo.working.forEach(f => lines.push(`\tmodified:   ${f}`));
+    }
+    if (!repo.staging.length && !repo.working.length) {
+      lines.push("nothing to commit, working tree clean");
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 3. git diff
+  if (/^git\s+diff(?:\s+(--name-only))?$/.test(cmd)) {
+    zone = "working";
+    const nameOnly = cmd.includes("--name-only");
+    if (!repo.working.length) {
+      lines.push("Nenhuma modificação pendente no Working Directory.");
+    } else if (nameOnly) {
+      lines.push(repo.working.join("\n"));
+    } else {
+      repo.working.forEach(f => {
+        lines.push(`diff --git a/${f} b/${f}\n--- a/${f}\n+++ b/${f}\n@@ -1,4 +1,5 @@\n+ // modificação local em ${f}`);
+      });
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 4. git log
+  if (/^git\s+log\b/.test(cmd)) {
+    zone = "local";
+    const authorMatch = /--author=["']?([^"']+)["']?/.exec(cmd);
+    const oneline = cmd.includes("--pretty=oneline") || cmd.includes("--oneline");
+    const graph = cmd.includes("--graph");
+    const stat = cmd.includes("--stat");
+    const decorate = cmd.includes("--decorate");
+
+    let list = repo.commits.slice();
+    if (authorMatch) {
+      const q = authorMatch[1].toLowerCase();
+      list = list.filter(c => c.author.toLowerCase().includes(q));
+    }
+    if (!list.length) {
+      lines.push("Nenhum commit encontrado para o filtro informado.");
+    } else {
+      list.forEach((c, idx) => {
+        const g = graph ? "* " : "";
+        const dec = (decorate && idx === 0) ? ` (HEAD -> ${repo.currentBranch})` : "";
+        if (oneline) {
+          lines.push(`${g}${c.hash}${dec} ${c.msg}`);
+        } else {
+          lines.push(`${g}commit ${c.hash}${dec}\nAuthor: ${c.author} <${repo.config["user.email"]}>\n\n    ${c.msg}`);
+          if (stat) lines.push(` ${(c.files || ["app.js"]).join(", ")} | 3 ++-`);
+        }
+      });
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 5. git shortlog
+  if (/^git\s+shortlog(?:\s+-sn)?$/.test(cmd)) {
+    zone = "local";
+    const map = {};
+    repo.commits.forEach(c => { map[c.author] = (map[c.author] || 0) + 1; });
+    Object.entries(map)
+      .sort((a, b) => b[1] - a[1])
+      .forEach(([author, count]) => lines.push(`${String(count).padStart(6)}  ${author}`));
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 6. git show
+  if (/^git\s+show(?:\s+([^\s]+))?$/.test(cmd)) {
+    zone = "local";
+    const target = (/^git\s+show(?:\s+([^\s]+))?$/.exec(cmd)[1]) || (repo.commits[0] && repo.commits[0].hash);
+    const found = repo.commits.find(c => c.hash.startsWith(target));
+    if (!found) {
+      return { ok: false, error: `Commit "${target}" não encontrado. Hashes disponíveis: ${repo.commits.map(c => c.hash).join(", ")}.` };
+    }
+    lines.push(`commit ${found.hash}\nAuthor: ${found.author}\n\n    ${found.msg}\n\ndiff --git a/${(found.files || ["app.js"])[0]} b/${(found.files || ["app.js"])[0]}\n+ alterações aplicadas em ${found.hash}`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 7. git add
+  if (/^git\s+add\s+(.+)$/.test(cmd)) {
+    zone = "staging";
+    const target = /^git\s+add\s+(.+)$/.exec(cmd)[1].trim();
+    if (target === ".") {
+      if (!repo.working.length) {
+        lines.push("Working Directory limpo: nenhum arquivo novo para adicionar.");
+      } else {
+        const moved = [...repo.working];
+        repo.staging = Array.from(new Set([...repo.staging, ...moved]));
+        repo.working = [];
+        lines.push(`Arquivos movidos para Staging Area: ${moved.join(", ")}`);
+      }
+    } else {
+      repo.working = repo.working.filter(f => f !== target);
+      if (!repo.staging.includes(target)) repo.staging.push(target);
+      if (!repo.tracked.includes(target)) repo.tracked.push(target);
+      lines.push(`Arquivo "${target}" adicionado à Staging Area.`);
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 8. git commit
+  if (/^git\s+commit\s+(-am|-m)\s+(.+)$/.test(cmd)) {
+    const m = /^git\s+commit\s+(-am|-m)\s+(.+)$/.exec(cmd);
+    const flag = m[1];
+    const msg = stripQuotes(m[2].trim());
+    if (!msg) {
+      return { ok: false, error: "Informe uma descrição entre aspas. Ex.: git commit -m \"Implementa busca\"" };
+    }
+    if (flag === "-am") {
+      const trackedMods = repo.working.filter(f => repo.tracked.includes(f));
+      repo.staging = Array.from(new Set([...repo.staging, ...trackedMods]));
+      repo.working = repo.working.filter(f => !trackedMods.includes(f));
+    }
+    if (!repo.staging.length) {
+      return { ok: false, error: "Staging Area vazia! Execute 'git add .' antes ou use 'git commit -am \"mensagem\"'." };
+    }
+    const newHash = genHash();
+    const files = [...repo.staging];
+    repo.commits.unshift({
+      hash: newHash,
+      msg,
+      author: repo.config["user.name"] || "Desenvolvedor",
+      files
+    });
+    repo.staging = [];
+    zone = "local";
+
+    // Detecta palavras-chave do GitHub para fechamento automático de Issues
+    const issueMatch = /\b(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#(\d+)/i.exec(msg);
+    if (issueMatch) {
+      const issueNum = "#" + issueMatch[1];
+      if (!repo.closedIssues.includes(issueNum)) repo.closedIssues.push(issueNum);
+      lines.push(`[${repo.currentBranch} ${newHash}] ${msg}\n ${files.length} file(s) changed (${files.join(", ")})\n → GitHub Tracker: Issue ${issueNum} será fechada automaticamente ao mesclar na branch principal!`);
+    } else {
+      lines.push(`[${repo.currentBranch} ${newHash}] ${msg}\n ${files.length} file(s) changed: ${files.join(", ")}`);
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 9. git remote
+  if (/^git\s+remote\s+add\s+([^\s]+)\s+([^\s]+)$/.test(cmd)) {
+    const m = /^git\s+remote\s+add\s+([^\s]+)\s+([^\s]+)$/.exec(cmd);
+    repo.remotes[m[1]] = m[2];
+    zone = "remote";
+    lines.push(`Repositório remoto '${m[1]}' configurado: ${m[2]}`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+remote\s+-v$/.test(cmd)) {
+    zone = "remote";
+    const entries = Object.entries(repo.remotes);
+    if (!entries.length) lines.push("Nenhum remoto configurado.");
+    entries.forEach(([k, v]) => lines.push(`${k}\t${v} (fetch)\n${k}\t${v} (push)`));
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+remote\s+rm\s+([^\s]+)$/.test(cmd)) {
+    const name = /^git\s+remote\s+rm\s+([^\s]+)$/.exec(cmd)[1];
+    if (!repo.remotes[name]) return { ok: false, error: `Remoto "${name}" não encontrado.` };
+    delete repo.remotes[name];
+    zone = "remote";
+    lines.push(`Remoto '${name}' removido.`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 10. git branch & checkout -b
+  if (/^git\s+branch(?:\s+(--list|-a))?$/.test(cmd)) {
+    zone = "local";
+    const showAll = cmd.includes("-a");
+    repo.branches.forEach(b => lines.push(`${b === repo.currentBranch ? "* " : "  "}${b}`));
+    if (showAll) {
+      repo.remoteBranches.forEach(rb => lines.push(`  remotes/${rb}`));
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+checkout\s+-b\s+([^\s]+)$/.test(cmd)) {
+    const br = /^git\s+checkout\s+-b\s+([^\s]+)$/.exec(cmd)[1];
+    if (!repo.branches.includes(br)) repo.branches.push(br);
+    repo.currentBranch = br;
+    zone = "local";
+    lines.push(`Switched to a new branch '${br}'`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 11. git tag
+  if (/^git\s+tag\s+-a\s+([^\s]+)(?:\s+-m\s+(.+))?$/.test(cmd)) {
+    const m = /^git\s+tag\s+-a\s+([^\s]+)(?:\s+-m\s+(.+))?$/.exec(cmd);
+    const tag = m[1];
+    const desc = stripQuotes(m[2] || "Release " + tag);
+    const headHash = repo.commits[0] ? repo.commits[0].hash : "000000";
+    if (!repo.tags.find(t => t.name === tag)) repo.tags.push({ name: tag, desc, hash: headHash });
+    zone = "local";
+    lines.push(`Tag anotada '${tag}' criada no commit ${headHash} ("${desc}").`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+tag\s+-d\s+([^\s]+)$/.test(cmd)) {
+    const tag = /^git\s+tag\s+-d\s+([^\s]+)$/.exec(cmd)[1];
+    repo.tags = repo.tags.filter(t => t.name !== tag);
+    zone = "local";
+    lines.push(`Deleted tag '${tag}'`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 12. git push (inclui :ref e --tags)
+  if (/^git\s+push\s+([^\s]+)\s+:([^\s]+)$/.test(cmd)) {
+    const m = /^git\s+push\s+([^\s]+)\s+:([^\s]+)$/.exec(cmd);
+    const rem = m[1], ref = m[2];
+    repo.remoteTags = repo.remoteTags.filter(t => t !== ref);
+    repo.remoteBranches = repo.remoteBranches.filter(b => b !== `${rem}/${ref}`);
+    zone = "remote";
+    lines.push(`To ${repo.remotes[rem] || rem}\n - [deleted]         ${ref}`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+push\s+([^\s]+)\s+([^\s]+)(?:\s+(--tags))?$/.test(cmd)) {
+    const m = /^git\s+push\s+([^\s]+)\s+([^\s]+)(?:\s+(--tags))?$/.exec(cmd);
+    const rem = m[1], br = m[2], withTags = !!m[3];
+    if (!repo.remotes[rem]) {
+      return { ok: false, error: `Remoto "${rem}" não configurado. Use: git remote add ${rem} <url>` };
+    }
+    repo.remoteCommits = repo.commits.map(c => c.hash);
+    if (!repo.remoteBranches.includes(`${rem}/${br}`)) repo.remoteBranches.push(`${rem}/${br}`);
+    zone = "remote";
+    lines.push(`To ${repo.remotes[rem]}\n   ${repo.commits[repo.commits.length - 1]?.hash || "000000"}..${repo.commits[0]?.hash || "000000"}  ${br} -> ${br}`);
+    if (withTags) {
+      repo.tags.forEach(t => {
+        if (!repo.remoteTags.includes(t.name)) repo.remoteTags.push(t.name);
+        lines.push(` * [new tag]         ${t.name} -> ${t.name}`);
+      });
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 13. Desfazendo coisas (rm, reset, revert, checkout, branch -d)
+  if (/^git\s+rm\s+(--cached\s+)?([^\s]+)$/.test(cmd)) {
+    const m = /^git\s+rm\s+(--cached\s+)?([^\s]+)$/.exec(cmd);
+    const cached = !!m[1];
+    const file = m[2];
+    repo.tracked = repo.tracked.filter(f => f !== file);
+    repo.staging = repo.staging.filter(f => f !== file);
+    if (cached) {
+      if (!repo.working.includes(file)) repo.working.push(file);
+      zone = "staging";
+      lines.push(`rm '${file}' (removido apenas do índice Git; preservado no disco).`);
+    } else {
+      repo.working = repo.working.filter(f => f !== file);
+      zone = "working";
+      warn = "Cuidado: 'git rm' sem --cached também exclui o arquivo do seu diretório local.";
+      lines.push(`rm '${file}' (removido do Git e do disco).`);
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+branch\s+-d\s+([^\s]+)$/.test(cmd)) {
+    const br = /^git\s+branch\s+-d\s+([^\s]+)$/.exec(cmd)[1];
+    if (br === repo.currentBranch) return { ok: false, error: `Não é possível excluir o branch ativo ('${br}').` };
+    repo.branches = repo.branches.filter(b => b !== br);
+    zone = "local";
+    lines.push(`Deleted branch ${br}.`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+reset\s+HEAD\s+([^\s]+)$/.test(cmd)) {
+    const file = /^git\s+reset\s+HEAD\s+([^\s]+)$/.exec(cmd)[1];
+    repo.staging = repo.staging.filter(f => f !== file);
+    if (!repo.working.includes(file)) repo.working.push(file);
+    zone = "working";
+    lines.push(`Unstaged changes after reset:\nM\t${file}`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+checkout\s+([^\s]+)$/.test(cmd)) {
+    const target = /^git\s+checkout\s+([^\s]+)$/.exec(cmd)[1];
+    if (repo.branches.includes(target)) {
+      repo.currentBranch = target;
+      zone = "local";
+      lines.push(`Switched to branch '${target}'`);
+    } else {
+      repo.working = repo.working.filter(f => f !== target);
+      zone = "working";
+      lines.push(`Updated 1 path from the index (modificações locais em '${target}' descartadas).`);
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+reset\s+(--soft|--mixed|--hard)\s+([^\s]+)$/.test(cmd)) {
+    const m = /^git\s+reset\s+(--soft|--mixed|--hard)\s+([^\s]+)$/.exec(cmd);
+    const mode = m[1], targetHash = m[2];
+    const idx = repo.commits.findIndex(c => c.hash.startsWith(targetHash));
+    if (idx < 0) {
+      return { ok: false, error: `Hash "${targetHash}" não encontrado. Hashes disponíveis: ${repo.commits.map(c => c.hash).join(", ")}.` };
+    }
+    const removed = repo.commits.slice(0, idx);
+    const affected = Array.from(new Set(removed.flatMap(c => c.files || ["app.js"])));
+    repo.commits = repo.commits.slice(idx);
+
+    if (mode === "--soft") {
+      repo.staging = Array.from(new Set([...repo.staging, ...affected]));
+      zone = "staging";
+      lines.push(`HEAD is now at ${repo.commits[0].hash} ${repo.commits[0].msg}\n(--soft: commits desfeitos, arquivos mantidos na Staging Area)`);
+    } else if (mode === "--mixed") {
+      repo.staging = [];
+      repo.working = Array.from(new Set([...repo.working, ...affected]));
+      zone = "working";
+      lines.push(`HEAD is now at ${repo.commits[0].hash} ${repo.commits[0].msg}\n(--mixed: commits desfeitos, arquivos devolvidos ao Working Directory)`);
+    } else {
+      repo.staging = [];
+      repo.working = [];
+      zone = "local";
+      warn = "Modo destrutivo (--hard): commits e alterações locais foram descartados permanentemente.";
+      lines.push(`HEAD is now at ${repo.commits[0].hash} ${repo.commits[0].msg}\n(--hard: histórico recuado e alterações locais limpas)`);
+    }
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+revert\s+([^\s]+)$/.test(cmd)) {
+    const targetHash = /^git\s+revert\s+([^\s]+)$/.exec(cmd)[1];
+    const orig = repo.commits.find(c => c.hash.startsWith(targetHash));
+    if (!orig) {
+      return { ok: false, error: `Commit "${targetHash}" não encontrado para reverter.` };
+    }
+    const revHash = genHash();
+    const revMsg = `Revert "${orig.msg}"`;
+    repo.commits.unshift({
+      hash: revHash,
+      msg: revMsg,
+      author: repo.config["user.name"] || "Achilleas Pipinellis",
+      files: orig.files || ["app.js"]
+    });
+    zone = "local";
+    lines.push(`[${repo.currentBranch} ${revHash}] ${revMsg}\nHistórico preservado: novo commit criado desfazendo as alterações de ${orig.hash}.`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  // 14. git config
+  if (/^git\s+config\s+--list$/.test(cmd)) {
+    zone = "local";
+    Object.entries(repo.config).forEach(([k, v]) => lines.push(`${k}=${v}`));
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  if (/^git\s+config\s+--global\s+([^\s]+)\s+(.+)$/.test(cmd)) {
+    const m = /^git\s+config\s+--global\s+([^\s]+)\s+(.+)$/.exec(cmd);
+    const key = m[1], val = stripQuotes(m[2].trim());
+    repo.config[key] = val;
+    zone = "local";
+    lines.push(`Configuração global atualizada: ${key} = "${val}"`);
+    return { ok: true, output: lines.join("\n"), warn, zone };
+  }
+
+  return {
+    ok: false,
+    error: `Comando "${cmd}" não reconhecido neste simulador. Verifique a sintaxe na tabela de referência.`
+  };
+}
+
+/* ============================================================================
+   RENDERIZAÇÃO DE COMPONENTES DA INTERFACE
+   ============================================================================ */
+function renderSidebar() {
+  const nav = $("sidebarNav");
+  const groups = {};
+  topics.forEach(t => {
+    if (!groups[t.group]) groups[t.group] = [];
+    groups[t.group].push(t);
+  });
+
+  let html = "";
+  Object.entries(groups).forEach(([groupName, items]) => {
+    html += `<div class="sidebar-label">${esc(groupName)}</div>`;
+    items.forEach(t => {
+      const isActive = activeView === "simulator" && activeTopicId === t.id;
+      html += `
+        <button type="button" class="nav-item ${isActive ? "active" : ""}" data-topic="${t.id}">
+          <span class="nav-dot" style="background:${t.color}"></span>
+          <span>${esc(t.name)}</span>
+          <span class="nav-badge-mini">${esc(t.short)}</span>
+        </button>`;
+    });
+  });
+
+  nav.innerHTML = html;
+  nav.querySelectorAll(".nav-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeTopicId = btn.dataset.topic;
+      activeView = "simulator";
+      lastError = "";
+      lastWarning = "";
+      const t = topics.find(x => x.id === activeTopicId);
+      const res = runGitCommand(t.defaultCmd);
+      if (res.ok) {
+        lastTerminalHtml = `<span class="term-cmd">$ ${esc(t.defaultCmd)}</span>\n${esc(res.output)}`;
+        lastHighlightedZone = res.zone;
+        lastWarning = res.warn || "";
+      }
+      renderAll();
+    });
+  });
+}
+
+function renderZonesGrid() {
+  const hl = z => lastHighlightedZone === z ? "highlight" : "";
+
+  const workingItems = repo.working.length
+    ? repo.working.map(f => `<div class="file-chip mod"><code>${esc(f)}</code><span class="file-status">modificado</span></div>`).join("")
+    : `<div class="zone-empty">Árvore de trabalho limpa</div>`;
+
+  const stagingItems = repo.staging.length
+    ? repo.staging.map(f => `<div class="file-chip stg"><code>${esc(f)}</code><span class="file-status">pronto (staged)</span></div>`).join("")
+    : `<div class="zone-empty">Fila vazia</div>`;
+
+  const localItems = repo.commits.length
+    ? repo.commits.slice(0, 3).map((c, i) => `
+        <div class="file-chip loc">
+          <div>
+            <code>${esc(c.hash)}</code> ${i === 0 ? `<span class="file-status">(HEAD)</span>` : ""}
+            <div class="file-status">${esc(c.msg)}</div>
+          </div>
+        </div>`).join("")
+    : `<div class="zone-empty">Nenhum commit local</div>`;
+
+  const hasRemote = Object.keys(repo.remotes).length > 0;
+  const remoteItems = hasRemote
+    ? (repo.commits.filter(c => repo.remoteCommits.includes(c.hash)).slice(0, 3).map(c => `
+        <div class="file-chip rem">
+          <div>
+            <code>${esc(c.hash)}</code> <span class="file-status">(origin)</span>
+            <div class="file-status">${esc(c.msg)}</div>
+          </div>
+        </div>`).join("") || `<div class="zone-empty">Aguardando git push</div>`)
+    : `<div class="zone-empty">Sem remoto configurado</div>`;
+
+  return `
+    <div class="repo-meta-bar">
+      <span>Repositório: <code>${esc(repo.project)}/.git</code></span>
+      <span>Branch (HEAD): <code>${esc(repo.currentBranch)}</code></span>
+      <span>Autor: <code>${esc(repo.config["user.name"])}</code></span>
+      ${repo.tags.length ? `<span>Tags: <code>${repo.tags.map(t => t.name).join(", ")}</code></span>` : ""}
+      ${repo.closedIssues.length ? `<span>Issues fechadas: <code>${repo.closedIssues.join(", ")}</code></span>` : ""}
+    </div>
+    <div class="zones-grid">
+      <div class="zone-card ${hl("working")}">
+        <div class="zone-header">
+          <span class="zone-name">1. Working Directory</span>
+          <span class="zone-count">${repo.working.length}</span>
+        </div>
+        ${workingItems}
+      </div>
+      <div class="zone-card ${hl("staging")}">
+        <div class="zone-header">
+          <span class="zone-name">2. Staging Area (Fila)</span>
+          <span class="zone-count">${repo.staging.length}</span>
+        </div>
+        ${stagingItems}
+      </div>
+      <div class="zone-card ${hl("local")}">
+        <div class="zone-header">
+          <span class="zone-name">3. Local Repository</span>
+          <span class="zone-count">${repo.commits.length}</span>
+        </div>
+        ${localItems}
+      </div>
+      <div class="zone-card ${hl("remote")}">
+        <div class="zone-header">
+          <span class="zone-name">4. Remote (origin)</span>
+          <span class="zone-count">${repo.remoteCommits.length}</span>
+        </div>
+        ${remoteItems}
+      </div>
+    </div>`;
+}
+
+function renderSimulatorView() {
+  const t = topics.find(x => x.id === activeTopicId) || topics[0];
+  const chipsHtml = t.chips.map(c => `<button type="button" class="cmd-chip" data-cmd="${esc(c)}">$ ${esc(c)}</button>`).join("");
+  const tableRows = t.commands.map(row => `
+    <tr>
+      <td><code>${esc(row.cmd)}</code></td>
+      <td>${esc(row.desc)}</td>
+    </tr>`).join("");
+
+  $("viewContainer").innerHTML = `
+    <div class="topic-header">
+      <div class="topic-title-group">
+        <span class="topic-pill" style="background:${t.color}">${esc(t.badge)}</span>
+        <h2 class="topic-title">${esc(t.name)}</h2>
+      </div>
+    </div>
+    <p class="topic-desc">${t.desc} <strong>Quando usar:</strong> ${esc(t.whenToUse)}</p>
+
+    <!-- Bloco 1: Estado Visual das 4 Áreas do Git (Estilo Cartões 2x2) -->
+    <div class="panel-box">
+      <div class="panel-heading">
+        <span>Estado das 4 Áreas do Repositório</span>
+        <span style="font-size:0.76rem;color:var(--text-muted);font-weight:500;">Atualizado em tempo real conforme seus comandos</span>
+      </div>
+      ${renderZonesGrid()}
+    </div>
+
+    <!-- Bloco 2: Execução Interativa de Comandos -->
+    <div class="panel-box">
+      <div class="panel-heading">
+        <span>Testar Comando Interativamente</span>
+      </div>
+      <div style="font-size:0.83rem;color:var(--text-muted);">
+        Clique em um dos atalhos abaixo ou digite seu próprio comando com parâmetros personalizados:
+      </div>
+      <div class="chips-row" id="topicChips">${chipsHtml}</div>
+      <div class="input-row">
+        <input type="text" class="cmd-input" id="cmdInput" value="${esc(t.defaultCmd)}" placeholder="Digite um comando git..." autocomplete="off">
+        <button type="button" class="btn btn-primary" id="runCmdBtn">▶ Executar</button>
+        <button type="button" class="btn" id="clearOutBtn">Limpar</button>
+      </div>
+      ${lastError ? `<div class="msg-error">${esc(lastError)}</div>` : ""}
+      ${lastWarning ? `<div class="msg-warn">⚠️ ${esc(lastWarning)}</div>` : ""}
+      <div class="terminal-box" id="terminalOut">${lastTerminalHtml}</div>
+    </div>
+
+    <!-- Bloco 3: Sintaxe de Referência e Tabela do Tópico -->
+    <div class="panel-box">
+      <div class="panel-heading"><span>Sintaxe e Comandos deste Tópico</span></div>
+      <pre class="syntax-block" style="margin-bottom:14px;">${esc(t.syntax)}</pre>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Comando / Flag</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  bindSimulatorEvents();
+}
+
+function renderCheatsheetView() {
+  const allRows = topics.flatMap(t =>
+    t.commands.map(c => ({
+      topic: t.name,
+      badge: t.badge,
+      color: t.color,
+      cmd: c.cmd,
+      desc: c.desc
+    }))
+  );
+
+  $("viewContainer").innerHTML = `
+    <div class="topic-header">
+      <div class="topic-title-group">
+        <span class="topic-pill" style="background:var(--primary)">Cola Rápida</span>
+        <h2 class="topic-title">Tabela Geral de Comandos Git &amp; GitHub</h2>
+      </div>
+    </div>
+    <p class="topic-desc">Consulte e filtre todos os comandos do Resumo Git e fluxos do GitHub Essentials em um único lugar.</p>
+
+    <div class="panel-box">
+      <div class="filter-bar">
+        <input type="text" class="cmd-input" id="cheatSearchInput" placeholder="Filtrar por comando, flag ou descrição (ex.: reset, tag, alias, Closes)..." autocomplete="off">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Comando</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody id="cheatTableBody">
+            ${allRows.map(r => `
+              <tr>
+                <td><span class="topic-pill" style="background:${r.color};font-size:0.72rem;">${esc(r.topic)}</span></td>
+                <td><code>${esc(r.cmd)}</code></td>
+                <td>${esc(r.desc)}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  $("cheatSearchInput").addEventListener("input", e => {
+    const q = e.target.value.toLowerCase().trim();
+    const filtered = allRows.filter(r =>
+      r.topic.toLowerCase().includes(q) ||
+      r.cmd.toLowerCase().includes(q) ||
+      r.desc.toLowerCase().includes(q)
+    );
+    $("cheatTableBody").innerHTML = filtered.length
+      ? filtered.map(r => `
+          <tr>
+            <td><span class="topic-pill" style="background:${r.color};font-size:0.72rem;">${esc(r.topic)}</span></td>
+            <td><code>${esc(r.cmd)}</code></td>
+            <td>${esc(r.desc)}</td>
+          </tr>`).join("")
+      : `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:18px;">Nenhum comando encontrado para "${esc(q)}".</td></tr>`;
+  });
+}
+
+function renderTerminalView() {
+  const aliases = Object.entries(repo.config).filter(([k]) => k.startsWith("alias."));
+  const aliasChips = aliases.map(([k]) => {
+    const shortName = k.replace("alias.", "");
+    return `<button type="button" class="cmd-chip" data-cmd="git ${esc(shortName)}">$ git ${esc(shortName)}</button>`;
+  }).join("");
+
+  $("viewContainer").innerHTML = `
+    <div class="topic-header">
+      <div class="topic-title-group">
+        <span class="topic-pill" style="background:#0f172a">&gt;_ CLI</span>
+        <h2 class="topic-title">Terminal Livre com Aliases Globais</h2>
+      </div>
+    </div>
+    <p class="topic-desc">Combine comandos livremente ou utilize os atalhos configurados (<code>git st</code>, <code>git cm</code>, <code>git ck</code>, <code>git ps</code>, <code>git pl</code>, <code>git br</code>) e observe o efeito imediato nas 4 áreas.</p>
+
+    <div class="panel-box">
+      <div class="panel-heading"><span>Atalhos (Aliases) Ativos no ~/.gitconfig</span></div>
+      <div class="chips-row" id="topicChips">${aliasChips}</div>
+      <div class="input-row">
+        <input type="text" class="cmd-input" id="cmdInput" value="git st" placeholder="Ex.: git st, git add ., git cm -m 'Nova feature', git ps origin master" autocomplete="off">
+        <button type="button" class="btn btn-primary" id="runCmdBtn">▶ Executar</button>
+        <button type="button" class="btn" id="clearOutBtn">Limpar</button>
+      </div>
+      ${lastError ? `<div class="msg-error">${esc(lastError)}</div>` : ""}
+      ${lastWarning ? `<div class="msg-warn">⚠️ ${esc(lastWarning)}</div>` : ""}
+      <div class="terminal-box" id="terminalOut">${lastTerminalHtml}</div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-heading"><span>Estado Atual do Repositório</span></div>
+      ${renderZonesGrid()}
+    </div>
+  `;
+
+  bindSimulatorEvents();
+}
+
+function bindSimulatorEvents() {
+  const input = $("cmdInput");
+  const runBtn = $("runCmdBtn");
+  const clearBtn = $("clearOutBtn");
+  const chips = $("topicChips");
+
+  const execute = () => {
+    const raw = input.value;
+    const res = runGitCommand(raw);
+    if (!res.ok) {
+      lastError = res.error;
+      lastWarning = "";
+    } else {
+      lastError = "";
+      lastWarning = res.warn || "";
+      lastHighlightedZone = res.zone;
+      lastTerminalHtml = `<span class="term-cmd">$ ${esc(raw.trim())}</span>\n${esc(res.output)}`;
+    }
+    renderAll();
+    const updatedInput = $("cmdInput");
+    if (updatedInput) {
+      updatedInput.value = raw;
+      updatedInput.focus();
+    }
+  };
+
+  if (runBtn) runBtn.addEventListener("click", execute);
+  if (input) {
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") execute();
+    });
+  }
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      lastError = "";
+      lastWarning = "";
+      lastTerminalHtml = `<span class="term-muted">Saída limpa. Aguardando próximo comando...</span>`;
+      renderAll();
+    });
+  }
+  if (chips) {
+    chips.querySelectorAll(".cmd-chip").forEach(ch => {
+      ch.addEventListener("click", () => {
+        input.value = ch.dataset.cmd;
+        execute();
+      });
+    });
+  }
+}
+
+function renderAll() {
+  $("tabSimulator").classList.toggle("active", activeView === "simulator");
+  $("tabCheatsheet").classList.toggle("active", activeView === "cheatsheet");
+  $("tabTerminal").classList.toggle("active", activeView === "terminal");
+
+  renderSidebar();
+  if (activeView === "simulator") renderSimulatorView();
+  else if (activeView === "cheatsheet") renderCheatsheetView();
+  else if (activeView === "terminal") renderTerminalView();
+}
+
+/* ============================================================================
+   EVENTOS GLOBAIS
+   ============================================================================ */
+$("tabSimulator").addEventListener("click", () => { activeView = "simulator"; renderAll(); });
+$("tabCheatsheet").addEventListener("click", () => { activeView = "cheatsheet"; renderAll(); });
+$("tabTerminal").addEventListener("click", () => { activeView = "terminal"; renderAll(); });
+
+$("resetRepoBtn").addEventListener("click", () => {
+  repo = createInitialRepo();
+  lastError = "";
+  lastWarning = "";
+  lastHighlightedZone = null;
+  lastTerminalHtml = `<span class="term-muted">Repositório restaurado ao estado inicial.</span>`;
+  renderAll();
+});
+
+$("themeToggleBtn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const current = root.getAttribute("data-theme");
+  root.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+});
+
+// Inicialização da página
+(function init() {
+  const first = topics[0];
+  const res = runGitCommand(first.defaultCmd);
+  if (res.ok) {
+    lastTerminalHtml = `<span class="term-cmd">$ ${esc(first.defaultCmd)}</span>\n${esc(res.output)}`;
+    lastHighlightedZone = res.zone;
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
